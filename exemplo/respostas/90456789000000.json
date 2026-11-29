@@ -1,0 +1,21 @@
+{
+ "http": 200,
+ "corpo": {
+  "cnpj": "90456789000000",
+  "razao_social": "DISTRIBUIDORA ALIMENTOS NORTE LTDA",
+  "nome_fantasia": "",
+  "descricao_tipo_de_logradouro": "RUA",
+  "logradouro": "SETE DE SETEMBRO",
+  "numero": "45",
+  "complemento": "",
+  "bairro": "CENTRO",
+  "municipio": "BELEM",
+  "cep": "66010000",
+  "uf": "PA",
+  "ddd_telefone_1": "9110000303",
+  "ddd_telefone_2": "",
+  "email": null,
+  "descricao_situacao_cadastral": "ATIVA"
+ },
+ "data_consulta": "2026-10-20"
+}

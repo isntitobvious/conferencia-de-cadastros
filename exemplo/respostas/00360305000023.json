@@ -1,0 +1,21 @@
+{
+ "http": 200,
+ "corpo": {
+  "cnpj": "00360305000023",
+  "razao_social": "INDUSTRIA TEXTIL ALFA LTDA",
+  "nome_fantasia": "ALFA TEXTIL",
+  "descricao_tipo_de_logradouro": "RUA",
+  "logradouro": "ALFA",
+  "numero": "10",
+  "complemento": "",
+  "bairro": "DISTRITO INDUSTRIAL",
+  "municipio": "ANAPOLIS",
+  "cep": "75132000",
+  "uf": "GO",
+  "ddd_telefone_1": "6210000707",
+  "ddd_telefone_2": "",
+  "email": "",
+  "descricao_situacao_cadastral": "ATIVA"
+ },
+ "data_consulta": "2026-10-20"
+}

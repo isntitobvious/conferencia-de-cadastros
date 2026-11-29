@@ -1,0 +1,21 @@
+{
+ "http": 200,
+ "corpo": {
+  "cnpj": "90678901000049",
+  "razao_social": "OFICINA MECANICA SUL LTDA",
+  "nome_fantasia": "OFICSUL",
+  "descricao_tipo_de_logradouro": "RUA",
+  "logradouro": "DOS ANDRADAS",
+  "numero": "1234",
+  "complemento": "",
+  "bairro": "CENTRO HISTORICO",
+  "municipio": "PORTO ALEGRE",
+  "cep": "90020015",
+  "uf": "RS",
+  "ddd_telefone_1": "5110000505",
+  "ddd_telefone_2": "",
+  "email": "fiscal@oficsul.example.com",
+  "descricao_situacao_cadastral": "ATIVA"
+ },
+ "data_consulta": "2026-10-20"
+}

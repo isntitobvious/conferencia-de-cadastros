@@ -1,0 +1,21 @@
+{
+ "http": 200,
+ "corpo": {
+  "cnpj": "90567890000020",
+  "razao_social": "CLUBE VIDA PLENA S.A.",
+  "nome_fantasia": "VIDA PLENA",
+  "descricao_tipo_de_logradouro": "RUA",
+  "logradouro": "XV DE NOVEMBRO",
+  "numero": "800",
+  "complemento": "",
+  "bairro": "CENTRO",
+  "municipio": "CURITIBA",
+  "cep": "80020310",
+  "uf": "PR",
+  "ddd_telefone_1": "4110000404",
+  "ddd_telefone_2": "4110000405",
+  "email": "adm@vidaplena.example.com",
+  "descricao_situacao_cadastral": "ATIVA"
+ },
+ "data_consulta": "2026-10-20"
+}

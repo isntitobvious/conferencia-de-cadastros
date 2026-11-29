@@ -1,0 +1,21 @@
+{
+ "http": 200,
+ "corpo": {
+  "cnpj": "90345678000018",
+  "razao_social": "MERCEARIA BOA SAUDE LTDA",
+  "nome_fantasia": "BOA SAUDE",
+  "descricao_tipo_de_logradouro": "AVENIDA",
+  "logradouro": "BRASIL",
+  "numero": "2500",
+  "complemento": "",
+  "bairro": "JARDIM AMERICA",
+  "municipio": "SAO PAULO",
+  "cep": "01430001",
+  "uf": "SP",
+  "ddd_telefone_1": "1110000202",
+  "ddd_telefone_2": "",
+  "email": "",
+  "descricao_situacao_cadastral": "ATIVA"
+ },
+ "data_consulta": "2026-10-20"
+}

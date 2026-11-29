@@ -1,0 +1,7 @@
+{
+  "fonte": "api",
+  "base_local": "base_receita",
+  "pasta_cache": "cache",
+  "conferir_cep": true,
+  "nome_das_cidades": true
+}

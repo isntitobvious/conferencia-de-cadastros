@@ -1,0 +1,21 @@
+{
+ "http": 200,
+ "corpo": {
+  "cnpj": "90234567000034",
+  "razao_social": "PADARIA SAO JOAO LTDA",
+  "nome_fantasia": "SAO JOAO",
+  "descricao_tipo_de_logradouro": "RUA",
+  "logradouro": "DAS FLORES",
+  "numero": "100",
+  "complemento": "",
+  "bairro": "CENTRO",
+  "municipio": "SAO PAULO",
+  "cep": "01001000",
+  "uf": "SP",
+  "ddd_telefone_1": "1110000101",
+  "ddd_telefone_2": "",
+  "email": "contato@saojoao.example.com",
+  "descricao_situacao_cadastral": "ATIVA"
+ },
+ "data_consulta": "2026-10-20"
+}

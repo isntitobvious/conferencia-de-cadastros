@@ -1,0 +1,21 @@
+{
+ "http": 200,
+ "corpo": {
+  "cnpj": "77888999000009",
+  "razao_social": "EMBALAGENS RAPIDAS LTDA",
+  "nome_fantasia": "",
+  "descricao_tipo_de_logradouro": "RUA",
+  "logradouro": "NOVA",
+  "numero": "50",
+  "complemento": "",
+  "bairro": "CENTRO",
+  "municipio": "SALVADOR",
+  "cep": "40010000",
+  "uf": "BA",
+  "ddd_telefone_1": "",
+  "ddd_telefone_2": "",
+  "email": null,
+  "descricao_situacao_cadastral": "INAPTA"
+ },
+ "data_consulta": "2026-10-20"
+}

@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conferência de cadastros</title>
+<style>
+:root{
+  color-scheme:light;
+  --fundo:#f3f3f1;--painel:#fff;--painel2:#ebebe8;--painel3:#e2e2de;--texto:#1d1d1c;--texto2:#64635e;
+  --acao:#33332f;--acao-texto:#fff;--suave:rgba(0,0,0,.04);--foco:#6b6a64;--novo:#efebdd;--alerta:#a3321f;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--raio:10px;--sombra:0 8px 28px rgba(0,0,0,.14);
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --fundo:#131312;--painel:#1c1c1b;--painel2:#252523;--painel3:#2e2e2b;--texto:#ecebe6;--texto2:#a09f98;
+  --acao:#dcdbd5;--acao-texto:#151514;--suave:rgba(255,255,255,.04);--foco:#a9a8a1;--novo:#37342a;--alerta:#f0907c;
+  --sombra:0 10px 32px rgba(0,0,0,.5);
+}}
+*{box-sizing:border-box}
+html,.tabela,.corpo,[role=listbox]{scrollbar-color:var(--painel3) transparent;scrollbar-width:thin}
+body{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.45 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button,.botao,[role=tab],.menu,.opcao,.soltar,header,summary,th,.exemplo,.situacao button{user-select:none;-webkit-user-select:none}
+:focus{outline:none}
+:focus-visible{outline:none;box-shadow:0 0 0 2px var(--foco)}
+.botao:focus-visible,.botao.leve:focus-visible,[role=tab]:focus-visible,.menu>button:focus-visible{background:var(--painel3);color:var(--texto)}
+.botao.principal:focus-visible{background:var(--acao);color:var(--acao-texto);box-shadow:0 0 0 2px var(--fundo),0 0 0 4px var(--foco)}
+.opcao:has(input:focus-visible){background:var(--painel3);color:var(--texto)}
+.opcao:has(input:focus-visible){box-shadow:0 0 0 2px var(--foco)}
+.opcao input:focus-visible{box-shadow:none}
+.pagina{max-width:960px;margin:0 auto;padding:0 20px 32px}
+header{display:flex;align-items:center;gap:2px;padding:14px 0;margin-bottom:10px}
+header h1{font-size:17px;margin:0;font-weight:650;flex:1}
+.botao{display:inline-flex;align-items:center;min-height:34px;padding:5px 14px;border:0;border-radius:8px;
+  background:var(--painel2);cursor:pointer;text-decoration:none;color:var(--texto);white-space:nowrap;transition:background .15s}
+.botao:hover{background:var(--painel3)}
+.botao.principal{background:var(--acao);color:var(--acao-texto);font-weight:600}
+.botao.principal:hover{opacity:.9}
+.botao.leve{background:none;color:var(--texto2)}
+.botao.leve:hover{background:var(--suave);color:var(--texto)}
+.botao.leve[aria-current=page]{color:var(--texto);font-weight:600}
+.botao:disabled{opacity:.5;cursor:default}
+.cartao{background:var(--painel);border-radius:var(--raio);padding:14px 16px}
+.soltar{display:block;text-align:center;cursor:pointer;padding:30px 20px;border-radius:var(--raio);background:var(--painel);transition:background .2s}
+.soltar:hover,.soltar.sobre{background:var(--painel2)}
+.soltar:focus-within{background:var(--painel2)}
+.soltar strong{display:block;font-size:16px;font-weight:600}
+.soltar span{color:var(--texto2);font-size:14px}
+.soltar u{text-decoration-color:var(--texto2);text-underline-offset:3px}
+.situacao{display:grid;gap:2px;margin:10px 2px 0;font-size:13px;color:var(--texto2)}
+.situacao div{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+.situacao dd{display:flex;flex-wrap:wrap;align-items:center}
+.situacao dt,.situacao dd{margin:0}
+.situacao dd{color:var(--texto)}
+.exemplo{display:block;margin:6px 2px 0;padding:0;border:0;background:none;cursor:pointer;font-size:13px;color:var(--texto2);
+  text-decoration:underline;text-decoration-color:var(--painel3);text-underline-offset:3px}
+.exemplo:hover{color:var(--texto)}
+.situacao button{background:none;border:0;padding:0 0 0 10px;cursor:pointer;color:var(--texto);text-decoration:underline;text-decoration-color:var(--texto2);text-underline-offset:3px}
+.invisivel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.arquivo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.nome{font-weight:600;overflow-wrap:anywhere}
+.arquivo .info{color:var(--texto2);flex:1;min-width:160px;font-size:14px}
+.campo{display:flex;align-items:center;gap:6px;font-size:14px}
+input[type=text]{min-height:34px;padding:5px 10px;border:0;border-radius:8px;background:var(--painel2);max-width:100%}
+input[type=text]:hover{background:var(--painel3)}
+.menu{position:relative;display:inline-block;max-width:100%}
+.menu>button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:34px;padding:5px 10px;
+  border:0;border-radius:8px;background:var(--painel2);cursor:pointer;text-align:left;transition:background .15s}
+.menu>button:hover,.menu>button[aria-expanded=true]{background:var(--painel3)}
+.menu>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu>button::after,details summary::before{content:"";flex:none;display:inline-block;width:6px;height:6px;
+  border:solid var(--texto2);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .15s ease}
+.menu>button::after{margin:0 2px}
+.menu>button[aria-expanded=true]::after,details[open] summary::before{transform:rotate(45deg)}
+.menu.acima>button[aria-expanded=true]::after{transform:rotate(-135deg)}
+.menu [role=listbox]{position:fixed;z-index:50;max-height:260px;overflow:auto;margin:0;padding:4px;
+  list-style:none;border-radius:9px;background:var(--painel);box-shadow:var(--sombra)}
+.menu [role=option]{padding:6px 10px;border-radius:6px;cursor:pointer;white-space:nowrap;font-size:14px}
+.menu [role=option].ativo{background:var(--painel2)}
+.menu [role=option][aria-selected=true]{font-weight:600}
+input[type=radio]{appearance:none;margin:0;width:14px;height:14px;flex:none;border-radius:50%;background:var(--painel3);cursor:pointer;transition:box-shadow .15s}
+input[type=radio]:checked{box-shadow:inset 0 0 0 4px var(--painel3),inset 0 0 0 7px var(--acao)}
+.pergunta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pergunta>span{font-weight:600;width:100%;font-size:14px}
+details{margin-top:10px;color:var(--texto2);font-size:14px}
+details summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+details summary::-webkit-details-marker{display:none}
+details table{margin-top:6px}
+.erro{margin:12px 0 0;padding:10px 14px;border-radius:8px;background:var(--painel);color:var(--alerta)}
+.erro button{background:none;border:0;padding:0 0 0 8px;font:inherit;color:var(--texto);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.barra{position:relative;height:5px;border-radius:3px;background:var(--painel2);overflow:hidden;margin-top:12px}
+.barra>i{position:absolute;inset:0 auto 0 0;width:0;border-radius:3px;background:var(--acao);transition:width .5s cubic-bezier(.25,.8,.3,1)}
+.barra.indeterminada>i{width:35%!important;transition:none;animation:correr 1.2s ease-in-out infinite}
+@keyframes correr{from{left:-35%}to{left:100%}}
+.andamento{display:flex;justify-content:space-between;gap:12px;color:var(--texto2);margin:8px 0 0;font-size:14px}
+.andamento b{color:var(--texto);font-weight:600}
+.resumo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:2px}
+.numeros{display:flex;gap:28px;flex:1;min-width:260px;margin:0;padding:0;list-style:none}
+.numeros:focus,.numeros:focus-visible{outline:none;box-shadow:none}
+.numeros li{font-size:15px}
+.numeros b{font-size:24px;font-weight:650;line-height:1.1}
+.numeros span{font-size:13px;color:var(--texto2)}
+[role=tablist]{display:flex;gap:2px;margin-top:10px}
+[role=tab]{background:none;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--texto2)}
+[role=tab]:hover{background:var(--suave);color:var(--texto)}
+[role=tab][aria-selected=true]{color:var(--texto);background:var(--painel);font-weight:600}
+.abas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:10px 0 8px}
+.abas [role=tablist]{margin-top:0}
+.filtro{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--texto2)}
+.filtro .menu>button{min-height:30px;font-size:13px;color:var(--texto)}
+.tabela{max-height:68vh;overflow:auto;border-radius:var(--raio);background:var(--painel)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:var(--painel);text-align:left;font-weight:600;color:var(--texto2);padding:8px 10px;white-space:nowrap;font-size:13px}
+td{padding:7px 10px;vertical-align:middle;overflow-wrap:anywhere}
+tbody tr:nth-child(odd){background:var(--suave)}
+tbody tr:hover{background:var(--painel2)}
+td.num,th.num{text-align:center;width:56px}
+td.num{color:var(--texto2)}
+td.antes{color:var(--texto2)}
+td.cnpj{font-family:var(--mono);font-size:13px;white-space:nowrap}
+td.origem{white-space:nowrap}
+del{color:var(--texto2);text-decoration-color:var(--texto2)}
+ins{text-decoration:none;font-weight:600;background:var(--novo);padding:1px 4px;border-radius:3px}
+.dica{display:block;color:var(--texto2);font-size:13px;margin-top:1px}
+.motivo{color:var(--alerta);font-weight:600}
+.vazio{padding:20px;text-align:center;color:var(--texto2);margin:0}
+.historico td a{color:var(--texto);text-underline-offset:3px;text-decoration-color:var(--texto2);margin-right:12px;white-space:nowrap}
+dialog{border:0;border-radius:12px;background:var(--painel);color:var(--texto);padding:0;width:min(540px,calc(100vw - 32px));max-height:calc(100vh - 32px);box-shadow:var(--sombra)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{display:flex;flex-direction:column;max-height:calc(100vh - 34px)}
+dialog h2{font-size:16px;margin:0;padding:16px 18px 4px}
+.corpo{padding:10px 18px;overflow:auto;display:grid;gap:16px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:6px;min-width:0}
+legend{font-weight:600;font-size:13px;color:var(--texto2);padding:0;margin-bottom:6px}
+.opcoes{display:flex;flex-wrap:wrap;gap:4px}
+.opcao{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--texto2);transition:background .15s,color .15s}
+.opcao:hover{background:var(--suave);color:var(--texto)}
+.opcao:has(input:checked){background:var(--painel2);color:var(--texto);font-weight:600}
+.local{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14px;padding:8px 10px;border-radius:8px;background:var(--suave)}
+.local .caminho{flex:1;min-width:140px;color:var(--texto2);overflow-wrap:anywhere}
+.local .barra{flex-basis:100%;margin-top:2px}
+.local .andamento{flex-basis:100%;margin:0;font-size:13px}
+.credito{flex-basis:100%;margin:0;font-size:12px;color:var(--texto2)}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grade>div{display:grid;gap:4px;font-size:13px;color:var(--texto2);min-width:0}
+.grade .menu{display:block;color:var(--texto);font-size:14px}
+.limites{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+.limites label{display:flex;align-items:center;gap:8px}
+.limites input{width:56px;text-align:center}
+.rodape{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:12px 18px 16px}
+.rodape .erro{margin:0 auto 0 0;padding:6px 10px;font-size:13px;background:var(--suave)}
+[hidden]{display:none!important}
+@media (max-width:640px){.pagina{padding:0 14px 24px}.soltar{padding:24px 14px}.grade{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.barra.indeterminada>i{animation-duration:3s}}
+</style>
+</head>
+<body>
+<div class="pagina">
+ <header>
+  <h1>Conferência de cadastros</h1>
+  <button class="botao leve" id="nova" hidden>Nova planilha</button>
+  <button class="botao leve" id="abrirHistorico">Histórico</button>
+  <a class="botao leve" id="ajuda" href="/ajuda">Ajuda</a>
+  <button class="botao leve" id="abrirAjustes" aria-haspopup="dialog">Ajustes</button>
+ </header>
+ <main>
+  <section id="vazio">
+   <label class="soltar" id="soltar">
+    <input class="invisivel" type="file" id="arquivo" accept=".xlsx,.xlsm,.csv">
+    <strong>Arraste a planilha aqui</strong>
+    <span>ou <u>escolha o arquivo</u> (.xlsx, .xlsm ou .csv)</span>
+   </label>
+   <dl class="situacao"></dl>
+   <button class="exemplo" id="experimentar" type="button">Experimentar com uma planilha de exemplo</button>
+  </section>
+
+  <section id="lendo" hidden>
+   <div class="cartao">
+    <span class="nome" id="nomeLendo"></span>
+    <div class="barra" id="barraLendo"><i></i></div>
+    <p class="andamento"><span role="status" id="etapaLendo">Enviando</span><b id="porcentoLendo"></b></p>
+   </div>
+  </section>
+
+  <section id="carregado" hidden>
+   <div class="cartao">
+    <div class="arquivo">
+     <span class="nome" id="nomeArquivo"></span>
+     <span class="info" id="infoArquivo"></span>
+     <span class="campo" id="campoAba" hidden>Aba <span id="aba"></span></span>
+     <button class="botao" id="trocar">Trocar arquivo</button>
+     <button class="botao principal" id="conferir">Conferir e corrigir</button>
+    </div>
+    <div class="pergunta" id="pergunta" hidden>
+     <span id="rotuloCnpj">Qual coluna tem o CNPJ?</span>
+     <span id="colunaCnpj"></span>
+     <button class="botao" id="usarColuna">Usar esta coluna</button>
+    </div>
+    <details id="detalhes"><summary id="resumoColunas"></summary>
+     <table class="colunas"><thead><tr><th scope="col">Campo</th><th scope="col">Coluna da planilha</th><th scope="col">Exemplo</th></tr></thead>
+     <tbody id="corpoColunas"></tbody></table>
+    </details>
+   </div>
+   <dl class="situacao"></dl>
+  </section>
+
+  <section id="conferindo" hidden>
+   <div class="cartao">
+    <span class="nome" id="nomeConferindo"></span>
+    <div class="barra" id="barra" role="progressbar" aria-label="Andamento da conferência" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <p class="andamento"><span role="status" id="etapa">Começando</span><span><span id="restante"></span> <b id="porcento"></b></span></p>
+   </div>
+  </section>
+
+  <section id="resultado" hidden>
+   <div class="resumo">
+    <ul class="numeros" tabindex="-1" id="resumo" role="status"></ul>
+    <a class="botao principal" id="baixar" href="/api/baixar">Baixar planilha corrigida</a>
+   </div>
+   <dl class="situacao"></dl>
+   <p class="erro" id="avisoRede" role="alert" hidden></p>
+   <div class="abas">
+    <div role="tablist" aria-label="Resultado">
+     <button role="tab" id="abaMudou" aria-controls="painelMudou" aria-selected="true"></button>
+     <button role="tab" id="abaManual" aria-controls="painelManual" aria-selected="false" tabindex="-1"></button>
+    </div>
+    <span class="filtro" id="filtro" hidden><span id="rotFiltro">Campo</span><span id="menuFiltro"></span></span>
+   </div>
+   <div class="tabela">
+    <div role="tabpanel" id="painelMudou" aria-labelledby="abaMudou">
+     <table><thead><tr><th scope="col" class="num">Linha</th><th scope="col">CNPJ</th><th scope="col">Campo</th><th scope="col">Antes</th><th scope="col">Depois</th><th scope="col">Origem</th></tr></thead><tbody></tbody></table>
+     <p class="vazio" hidden>Nada mudou.</p>
+    </div>
+    <div role="tabpanel" id="painelManual" aria-labelledby="abaManual" hidden>
+     <table><thead><tr><th scope="col" class="num">Linha</th><th scope="col">CNPJ</th><th scope="col">O que conferir</th></tr></thead><tbody></tbody></table>
+     <p class="vazio" hidden>Nada para conferir na mão.</p>
+    </div>
+   </div>
+  </section>
+
+  <section id="historico" hidden>
+   <div class="tabela historico">
+    <table><thead><tr><th scope="col">Data</th><th scope="col">Planilha</th><th scope="col" class="num">Linhas</th><th scope="col" class="num">Mudaram</th><th scope="col" class="num">Conferir na mão</th><th scope="col">Arquivos</th></tr></thead>
+    <tbody id="corpoHistorico"></tbody></table>
+    <p class="vazio" id="historicoVazio" hidden>Nenhuma conferência ainda.</p>
+   </div>
+  </section>
+
+  <p class="erro" id="erro" role="alert" hidden></p>
+ </main>
+</div>
+
+<dialog id="ajustes" aria-labelledby="tituloAjustes">
+ <form method="dialog" id="form">
+  <h2 id="tituloAjustes">Ajustes</h2>
+  <div class="corpo">
+   <fieldset id="grupoFonte">
+    <legend>Origem dos dados</legend>
+    <div class="opcoes">
+     <label class="opcao"><input type="radio" name="fonte" value="api">API</label>
+     <label class="opcao"><input type="radio" name="fonte" value="base_local">Arquivo ou banco de dados</label>
+     <label class="opcao"><input type="radio" name="fonte" value="planilha">Planilha</label>
+     <label class="opcao"><input type="radio" name="fonte" value="nenhuma">Só padronizar</label>
+     <label class="opcao" id="opcaoPropria" hidden><input type="radio" name="fonte" id="fontePropria"><span></span></label>
+    </div>
+    <div class="local" id="localBase" hidden>
+     <span class="caminho" id="caminhoBase"></span>
+     <button type="button" class="botao" id="escolherPasta">Escolher pasta</button>
+     <button type="button" class="botao" id="baixarBase">Baixar dados</button>
+     <div class="barra" id="barraBase" hidden><i></i></div>
+     <p class="andamento" id="andamentoBase" role="status" hidden></p>
+     <p class="credito">Dados abertos da Receita Federal</p>
+    </div>
+    <div class="local" id="localPlanilha" hidden>
+     <span class="caminho" id="caminhoPlanilha"></span>
+     <button type="button" class="botao" id="escolherPlanilha">Escolher planilha</button>
+    </div>
+   </fieldset>
+   <fieldset>
+    <legend>Endereço</legend>
+    <div class="opcoes">
+     <label class="opcao"><input type="radio" name="abreviar" value="nao">Por extenso (Rua Doutor Arnaldo)</label>
+     <label class="opcao"><input type="radio" name="abreviar" value="sim">Abreviado (R. Dr. Arnaldo)</label>
+    </div>
+   </fieldset>
+   <fieldset id="grupoNome">
+    <legend>Nome da empresa</legend>
+    <div class="opcoes">
+     <label class="opcao"><input type="radio" name="nome" value="manter">Manter o da planilha</label>
+     <label class="opcao"><input type="radio" name="nome" value="atualizar">Atualizar pela origem dos dados</label>
+    </div>
+   </fieldset>
+   <fieldset>
+    <legend>Formatos</legend>
+    <div class="grade">
+     <div><span id="rotCnpj">CNPJ</span><span id="fmtCnpj"></span></div>
+     <div><span id="rotCep">CEP</span><span id="fmtCep"></span></div>
+     <div><span id="rotTel">Telefone</span><span id="fmtTel"></span></div>
+    </div>
+   </fieldset>
+   <fieldset>
+    <legend>Avisar quando passar de</legend>
+    <div class="limites">
+     <label>Bairro <input type="text" inputmode="numeric" maxlength="3" name="limiteBairro" placeholder="—"> caracteres</label>
+     <label>Cidade <input type="text" inputmode="numeric" maxlength="3" name="limiteCidade" placeholder="—"> caracteres</label>
+    </div>
+   </fieldset>
+  </div>
+  <div class="rodape">
+   <p class="erro" id="erroAjustes" role="alert" hidden></p>
+   <button class="botao leve" value="cancelar" formnovalidate>Cancelar</button>
+   <button class="botao principal" id="salvar" value="salvar">Salvar</button>
+  </div>
+ </form>
+</dialog>
+
+<script>
+const INICIAL = /*AJUSTES*/null;
+const $ = id => document.getElementById(id);
+const numero = n => Number(n).toLocaleString('pt-BR');
+const plural = (n, um, varios) => `${numero(n)} ${n === 1 ? um : varios}`;
+const TITULO = 'Conferência de cadastros';
+let arquivo = null, resultado = null, abaAtual = 0, filtro = null, marcas = [], ajustes = INICIAL, voltarPara = 'vazio';
+let escolhido = {base_local: '', planilha_referencia: ''};
+
+function el(tag, classe, texto) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+
+function formatarCnpj(v) {
+  const t = String(v ?? '').trim();
+  return /^[0-9A-Z]{12}\d{2}$/.test(t) ? t.replace(/(\w{2})(\w{3})(\w{3})(\w{4})(\d{2})/, '$1.$2.$3/$4-$5') : t;
+}
+
+function criarMenu(lugar, opcoes, valor, rotulo, aoMudar) {
+  const raiz = el('div', 'menu'), botao = el('button'), lista = el('ul');
+  const id = 'm' + Math.random().toString(36).slice(2);
+  botao.type = 'button';
+  botao.setAttribute('aria-haspopup', 'listbox');
+  botao.setAttribute('aria-expanded', 'false');
+  if (rotulo) botao.setAttribute('aria-labelledby', rotulo + ' ' + id);
+  botao.id = id;
+  const texto = el('span');
+  botao.append(texto);
+  lista.setAttribute('role', 'listbox');
+  lista.tabIndex = -1;
+  lista.hidden = true;
+  let atual = valor ?? opcoes[0]?.[0], ativo = 0;
+  const itens = opcoes.map(([v, t], i) => {
+    const li = el('li', '', t);
+    li.setAttribute('role', 'option');
+    li.id = `${id}-${i}`;
+    li.onmousedown = e => e.preventDefault();
+    li.onclick = () => { escolher(i); fechar(); };
+    li.onmousemove = () => marcar(i);
+    return li;
+  });
+  lista.append(...itens);
+  function mostrarValor() {
+    const i = Math.max(opcoes.findIndex(o => String(o[0]) === String(atual)), 0);
+    texto.textContent = opcoes[i]?.[1] ?? '';
+    itens.forEach((li, j) => li.setAttribute('aria-selected', i === j));
+    return i;
+  }
+  function marcar(i) {
+    ativo = Math.max(0, Math.min(i, itens.length - 1));
+    itens.forEach((li, j) => li.classList.toggle('ativo', j === ativo));
+    lista.setAttribute('aria-activedescendant', itens[ativo]?.id || '');
+    itens[ativo]?.scrollIntoView({block: 'nearest'});
+  }
+  function escolher(i) {
+    const novo = opcoes[i][0];
+    if (String(novo) !== String(atual)) { atual = novo; mostrarValor(); aoMudar && aoMudar(novo); }
+  }
+  function posicionar() {
+    const r = botao.getBoundingClientRect(), margem = 8, folga = 4;
+    lista.style.maxHeight = '';
+    lista.style.minWidth = `${r.width}px`;
+    const altura = Math.min(lista.scrollHeight, 260);
+    const embaixo = innerHeight - r.bottom - margem - folga, emcima = r.top - margem - folga;
+    const abaixo = altura <= embaixo || (altura > emcima && embaixo >= emcima);
+    const espaco = abaixo ? embaixo : emcima;
+    lista.style.maxHeight = `${Math.max(Math.min(altura, espaco), 60)}px`;
+    raiz.classList.toggle('acima', !abaixo);
+    lista.style.top = abaixo ? `${r.bottom + folga}px` : '';
+    lista.style.bottom = abaixo ? '' : `${innerHeight - r.top + folga}px`;
+    const largura = lista.offsetWidth;
+    lista.style.left = `${Math.max(margem, Math.min(r.left, innerWidth - largura - margem))}px`;
+  }
+  function aoRolar(e) {
+    if (lista.contains(e.target)) return;
+    const r = botao.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) fechar(false); else posicionar();
+  }
+  function abrir() {
+    lista.hidden = false;
+    botao.setAttribute('aria-expanded', 'true');
+    posicionar();
+    marcar(mostrarValor());
+    lista.focus();
+    addEventListener('scroll', aoRolar, true);
+    addEventListener('resize', posicionar);
+  }
+  function fechar(focar = true) {
+    if (lista.hidden) return;
+    removeEventListener('scroll', aoRolar, true);
+    removeEventListener('resize', posicionar);
+    lista.hidden = true;
+    botao.setAttribute('aria-expanded', 'false');
+    if (focar) botao.focus();
+  }
+  botao.onmousedown = e => { if (!lista.hidden) e.preventDefault(); };
+  botao.onclick = () => (lista.hidden ? abrir() : fechar());
+  botao.onkeydown = e => { if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); abrir(); } };
+  lista.onkeydown = e => {
+    if (e.key === 'ArrowDown') marcar(ativo + 1);
+    else if (e.key === 'ArrowUp') marcar(ativo - 1);
+    else if (e.key === 'Home') marcar(0);
+    else if (e.key === 'End') marcar(itens.length - 1);
+    else if (e.key === 'Enter' || e.key === ' ') { escolher(ativo); fechar(); }
+    else if (e.key === 'Escape') { e.stopPropagation(); fechar(); }
+    else if (e.key === 'Tab') { fechar(false); return; }
+    else if (e.key.length === 1) {
+      const i = opcoes.findIndex(o => o[1].toLowerCase().startsWith(e.key.toLowerCase()));
+      if (i >= 0) marcar(i);
+      return;
+    } else return;
+    e.preventDefault();
+  };
+  lista.onblur = () => fechar(false);
+  raiz.append(botao, lista);
+  lugar.replaceChildren(raiz);
+  mostrarValor();
+  return {get valor() { return atual; }, set valor(v) { atual = v; mostrarValor(); }, botao};
+}
+
+function mostrar(estado, titulo) {
+  for (const s of ['vazio', 'lendo', 'carregado', 'conferindo', 'resultado', 'historico']) $(s).hidden = s !== estado;
+  $('nova').hidden = estado !== 'resultado';
+  $('abrirHistorico').toggleAttribute('aria-current', estado === 'historico');
+  if (estado === 'historico') $('abrirHistorico').setAttribute('aria-current', 'page');
+  $('abrirHistorico').textContent = estado === 'historico' ? 'Voltar' : 'Histórico';
+  document.title = titulo ? `${titulo} - ${TITULO}` : TITULO;
+}
+
+function erro(texto) {
+  $('erro').textContent = texto || '';
+  $('erro').hidden = !texto;
+}
+
+function barra(id, fracao) {
+  const b = $(id), i = b.firstElementChild;
+  if (fracao === null || fracao === undefined) { b.classList.add('indeterminada'); return; }
+  const antes = b.classList.contains('indeterminada') ? 0 : parseFloat(i.style.width) / 100 || 0;
+  b.classList.remove('indeterminada');
+  const f = Math.max(antes, Math.min(fracao, 1));
+  i.style.width = `${f * 100}%`;
+  b.setAttribute('aria-valuenow', Math.round(f * 100));
+  return Math.round(f * 100);
+}
+function zerar(id) {
+  const i = $(id).firstElementChild;
+  i.style.transition = 'none';
+  i.style.width = '0';
+  $(id).classList.remove('indeterminada');
+  void i.offsetWidth;
+  i.style.transition = '';
+}
+
+async function pedir(url, opcoes) {
+  let r;
+  try {
+    r = await fetch(url, opcoes);
+  } catch {
+    throw new Error('A tela perdeu contato com o programa. Veja se ele ainda está aberto e recarregue a página.');
+  }
+  const dados = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(dados.erro || 'Algo deu errado. Tente de novo.');
+  return dados;
+}
+
+const nomeArquivo = c => String(c || '').split(/[\\/]/).filter(Boolean).pop() || '';
+
+function descreverAjustes() {
+  if (!ajustes) return;
+  for (const p of document.querySelectorAll('.situacao')) {
+    const b = el('button', '', 'Alterar');
+    b.type = 'button';
+    b.onclick = abrirAjustes;
+    const linha = (rotulo, valor, extra) => {
+      const div = el('div'), dd = el('dd', '', valor);
+      if (extra) dd.append(extra);
+      div.append(el('dt', '', rotulo), dd);
+      return div;
+    };
+    p.replaceChildren(linha('Origem de dados:', ajustes.origem), linha('Regras:', ajustes.regras, b));
+  }
+  if (ajustes.repositorio) {
+    $('ajuda').href = ajustes.repositorio + '#readme';
+    $('ajuda').target = '_blank';
+    $('ajuda').rel = 'noopener';
+  }
+}
+
+function enviar(aba) {
+  erro('');
+  $('nomeLendo').textContent = arquivo.name;
+  $('etapaLendo').textContent = 'Enviando';
+  $('porcentoLendo').textContent = '';
+  zerar('barraLendo');
+  mostrar('lendo', 'Abrindo');
+  const url = '/api/planilha?nome=' + encodeURIComponent(arquivo.name) + (aba ? '&aba=' + encodeURIComponent(aba) : '');
+  const x = new XMLHttpRequest();
+  x.open('POST', url);
+  x.upload.onprogress = e => {
+    if (e.lengthComputable) $('porcentoLendo').textContent = `${barra('barraLendo', e.loaded / e.total * 0.5)}%`;
+  };
+  x.upload.onload = () => {
+    $('etapaLendo').textContent = 'Abrindo a planilha';
+    $('porcentoLendo').textContent = '';
+    barra('barraLendo', null);
+  };
+  const falhar = texto => { arquivo = null; mostrar('vazio'); erro(texto); };
+  x.onerror = () => falhar('A tela perdeu contato com o programa. Veja se ele ainda está aberto e recarregue a página.');
+  x.onload = () => {
+    let d = {};
+    try { d = JSON.parse(x.responseText); } catch {}
+    if (x.status !== 200) return falhar(d.erro || 'Algo deu errado. Tente de novo.');
+    barra('barraLendo', 1);
+    setTimeout(() => mostrarPlanilha(d), 200);
+    if (ajustes && ajustes.origem === 'Exemplo' && !ajustes.fonte_fixa)
+      pedir('/api/ajustes').then(a => { ajustes = a; descreverAjustes(); }).catch(() => {});
+  };
+  x.send(arquivo);
+}
+
+let menuColuna = null;
+function mostrarPlanilha(d) {
+  $('nomeArquivo').textContent = d.nome;
+  $('infoArquivo').textContent = plural(d.linhas, 'linha', 'linhas')
+    + (d.ignoradas ? ` (${plural(d.ignoradas, 'linha pulada', 'linhas puladas')}: total ou cabeçalho repetido)` : '')
+    + (d.coluna_cnpj ? `, CNPJ na coluna ${d.coluna_cnpj}` : '');
+  $('campoAba').hidden = d.abas.length < 2;
+  if (d.abas.length > 1) criarMenu($('aba'), d.abas.map(a => [a, a]), d.aba, null, enviar);
+  const achados = d.todos.filter(c => c.numero).length;
+  $('resumoColunas').textContent = `Colunas reconhecidas: ${achados}`;
+  const opcoes = [['', 'Não tem na planilha'], ...d.colunas.map(c => [c.numero, c.texto])];
+  $('corpoColunas').replaceChildren(...d.todos.map(c => {
+    const tr = el('tr'), td = el('td'), rotulo = el('td', '', c.campo);
+    rotulo.id = 'campo-' + c.chave;
+    criarMenu(td, opcoes, c.numero ?? '', rotulo.id, async v => {
+      try { mostrarPlanilha(await pedir('/api/colunas', {method: 'POST', body: JSON.stringify({campo: c.chave, coluna: v})})); erro(''); }
+      catch (e) { erro(e.message); }
+    });
+    tr.append(rotulo, td, el('td', 'antes', c.exemplo));
+    return tr;
+  }));
+  const semCnpj = !d.coluna_cnpj;
+  $('pergunta').hidden = !semCnpj;
+  $('conferir').disabled = semCnpj;
+  menuColuna = criarMenu($('colunaCnpj'), d.colunas.map(c => [c.numero, c.texto]), d.colunas[0]?.numero, 'rotuloCnpj');
+  mostrar('carregado', d.nome);
+  (semCnpj ? menuColuna.botao : $('conferir')).focus();
+}
+
+function escolher(f) {
+  if (!f) return;
+  arquivo = f;
+  enviar();
+}
+
+$('arquivo').onchange = e => { escolher(e.target.files[0]); e.target.value = ''; };
+$('soltar').ondragover = e => { e.preventDefault(); $('soltar').classList.add('sobre'); };
+$('soltar').ondragleave = () => $('soltar').classList.remove('sobre');
+$('soltar').ondrop = e => { e.preventDefault(); $('soltar').classList.remove('sobre'); escolher(e.dataTransfer.files[0]); };
+$('trocar').onclick = $('nova').onclick = async () => {
+  arquivo = null; erro(''); mostrar('vazio'); $('arquivo').focus();
+  if (ajustes && ajustes.origem === 'Exemplo' && !ajustes.fonte_fixa) {
+    try { ajustes = await pedir('/api/sair-do-exemplo', {method: 'POST'}); descreverAjustes(); } catch (e) { erro(e.message); }
+  }
+};
+$('experimentar').onclick = async () => {
+  erro('');
+  arquivo = {name: 'planilha_exemplo.xlsx'};
+  try {
+    const d = await pedir('/api/exemplo', {method: 'POST'});
+    ajustes = await pedir('/api/ajustes');
+    descreverAjustes();
+    mostrarPlanilha(d);
+  } catch (e) { arquivo = null; erro(e.message); }
+};
+
+$('usarColuna').onclick = async () => {
+  try {
+    await pedir('/api/cnpj', {method: 'POST', body: JSON.stringify({coluna: menuColuna.valor})});
+    erro('');
+    $('pergunta').hidden = true;
+    $('conferir').disabled = false;
+    $('infoArquivo').textContent += `, CNPJ na coluna ${menuColuna.botao.textContent.split(' ')[0]}`;
+    $('conferir').focus();
+  } catch (e) { erro(e.message); }
+};
+
+$('conferir').onclick = async () => {
+  erro('');
+  marcas = [];
+  zerar('barra');
+  barra('barra', null);
+  $('etapa').textContent = 'Começando';
+  $('restante').textContent = '';
+  $('porcento').textContent = '';
+  $('nomeConferindo').textContent = arquivo ? arquivo.name : '';
+  mostrar('conferindo', 'Conferindo');
+  try {
+    await pedir('/api/conferir', {method: 'POST'});
+    acompanhar();
+  } catch (e) { mostrar('carregado'); erro(e.message); }
+};
+
+function tempoRestante(segundos) {
+  return segundos < 60 ? 'falta menos de 1 min,' : `falta cerca de ${numero(Math.round(segundos / 60))} min,`;
+}
+
+const NOME_ETAPA = {'CNPJs': 'Consultando CNPJs', 'CEPs': 'Conferindo CEPs', 'Base da Receita': 'Lendo os arquivos de dados'};
+
+async function acompanhar() {
+  let j;
+  try { j = await pedir('/api/andamento'); } catch (e) { mostrar('carregado'); return erro(e.message); }
+  if (j.status === 'rodando') {
+    if (j.fracao > 0) $('porcento').textContent = `${barra('barra', j.fracao)}%`;
+    const nome = NOME_ETAPA[j.etapa] || j.etapa;
+    $('etapa').textContent = j.total ? `${nome}: ${numero(j.feitos)} de ${numero(j.total)}` : nome;
+    if (j.etapa === 'CNPJs' && j.total) {
+      marcas.push([Date.now(), j.feitos]);
+      if (marcas.length > 40) marcas.shift();
+      const [a, b] = [marcas[0], marcas[marcas.length - 1]];
+      if (marcas.length >= 8 && b[1] > a[1]) $('restante').textContent = tempoRestante((j.total - j.feitos) * (b[0] - a[0]) / (b[1] - a[1]) / 1000);
+    } else $('restante').textContent = '';
+    return setTimeout(acompanhar, 250);
+  }
+  if (j.status === 'erro') { mostrar('carregado'); return erro(j.erro); }
+  $('porcento').textContent = `${barra('barra', 1)}%`;
+  $('restante').textContent = '';
+  try {
+    const r = await pedir('/api/resultado');
+    setTimeout(() => mostrarResultado(r), 300);
+  } catch (e) { mostrar('carregado'); erro(e.message); }
+}
+
+function mostrarResultado(r) {
+  resultado = r;
+  const partes = [`${numero(r.linhas)} ${r.linhas === 1 ? 'linha conferida' : 'linhas conferidas'}`,
+    ...(r.sem_consulta ? [`${numero(r.sem_consulta)} sem consulta`] : []),
+    `${numero(r.alteradas)} ${r.alteradas === 1 ? 'mudou' : 'mudaram'}`, `${numero(r.conferir)} para conferir na mão`];
+  $('resumo').replaceChildren(el('li', '', partes.join(', ')));
+  const trocar = el('button', '', 'Trocar origem');
+  trocar.type = 'button';
+  trocar.onclick = abrirAjustes;
+  $('avisoRede').replaceChildren(r.aviso || '', ...(r.aviso && !r.exemplo ? [trocar] : []));
+  $('avisoRede').hidden = !r.aviso;
+  $('abaMudou').textContent = `O que mudou (${numero(r.mudou.length)})`;
+  $('abaManual').textContent = `Conferir na mão (${numero(r.manual.length)})`;
+  mostrar('resultado', 'Resultado');
+  trocarAba(0, false);
+  $('resumo').focus();
+}
+
+function contar(lista, chave) {
+  const c = {};
+  lista.forEach(x => { c[x[chave]] = (c[x[chave]] || 0) + 1; });
+  return Object.entries(c).sort((a, b) => b[1] - a[1]);
+}
+
+function desenhar() {
+  const lista = abaAtual === 0 ? resultado.mudou : resultado.manual;
+  const chave = 2;
+  const grupos = contar(lista, chave);
+  $('filtro').hidden = grupos.length < 2;
+  $('rotFiltro').textContent = abaAtual === 0 ? 'Campo' : 'Aviso';
+  if (grupos.length > 1)
+    criarMenu($('menuFiltro'), [['', `Todos (${numero(lista.length)})`], ...grupos.map(([k, n]) => [k, `${k} (${numero(n)})`])],
+              filtro || '', 'rotFiltro', v => { filtro = v || null; desenhar(); });
+  const visiveis = lista.filter(x => !filtro || x[chave] === filtro);
+  const painel = abaAtual === 0 ? $('painelMudou') : $('painelManual');
+  painel.querySelector('tbody').replaceChildren(...visiveis.map(abaAtual === 0 ? linhaMudou : linhaManual));
+  painel.querySelector('table').hidden = !visiveis.length;
+  painel.querySelector('.vazio').hidden = visiveis.length > 0;
+}
+
+function linhaMudou([linha, cnpj, campo, antes, depois, origem]) {
+  const tr = el('tr');
+  const novo = el('td');
+  novo.append(el('ins', '', depois === '' ? '(vazio)' : depois));
+  tr.append(el('td', 'num', linha), el('td', 'cnpj', formatarCnpj(cnpj)), el('td', '', campo),
+            el('td', 'antes', antes === '' ? '(vazio)' : antes), novo, el('td', 'origem', origem));
+  return tr;
+}
+
+function linhaManual([linha, cnpj, motivo, detalhe]) {
+  const tr = el('tr');
+  const celula = el('td');
+  celula.append(el('span', 'motivo', motivo));
+  if (detalhe) celula.append(el('span', 'dica', detalhe));
+  tr.append(el('td', 'num', linha), el('td', 'cnpj', formatarCnpj(cnpj)), celula);
+  return tr;
+}
+
+function trocarAba(i, focar = true) {
+  abaAtual = i;
+  filtro = null;
+  [['abaMudou', 'painelMudou'], ['abaManual', 'painelManual']].forEach(([aba, painel], j) => {
+    $(aba).setAttribute('aria-selected', i === j);
+    $(aba).tabIndex = i === j ? 0 : -1;
+    $(painel).hidden = i !== j;
+  });
+  if (focar) $(i === 0 ? 'abaMudou' : 'abaManual').focus();
+  desenhar();
+}
+
+$('abaMudou').onclick = () => trocarAba(0);
+$('abaManual').onclick = () => trocarAba(1);
+document.querySelector('[role=tablist]').onkeydown = e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); trocarAba(1 - abaAtual); }
+};
+
+$('abrirHistorico').onclick = async () => {
+  if (!$('historico').hidden) return mostrar(voltarPara);
+  voltarPara = ['vazio', 'carregado', 'resultado'].find(s => !$(s).hidden) || 'vazio';
+  erro('');
+  try {
+    const itens = await pedir('/api/historico');
+    $('corpoHistorico').replaceChildren(...itens.map(h => {
+      const tr = el('tr'), arquivos = el('td');
+      for (const [tipo, texto] of [['planilha', 'Planilha corrigida'], ['relatorio', 'Relatório']]) {
+        const a = el('a', '', texto);
+        a.href = `/api/historico/${h.id}/${tipo}`;
+        arquivos.append(a);
+      }
+      const data = new Date(h.data).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'});
+      tr.append(el('td', '', data), el('td', '', h.arquivo), el('td', 'num', numero(h.linhas)),
+                el('td', 'num', numero(h.mudaram)), el('td', 'num', numero(h.conferir)), arquivos);
+      tr.title = `Origem dos dados: ${h.origem}. Regras: ${h.regras}`;
+      return tr;
+    }));
+    $('historicoVazio').hidden = itens.length > 0;
+    $('corpoHistorico').closest('table').hidden = !itens.length;
+    mostrar('historico', 'Histórico');
+  } catch (e) { erro(e.message); }
+};
+
+const form = $('form');
+const menus = {
+  cnpj: criarMenu($('fmtCnpj'), [['numeros', 'Só números'], ['pontuado', 'Com pontuação']], 'numeros', 'rotCnpj'),
+  cep: criarMenu($('fmtCep'), [['hifen', 'Com hífen'], ['numeros', 'Só números']], 'hifen', 'rotCep'),
+  telefone: criarMenu($('fmtTel'), [['numeros', 'Só números'], ['pontuado', 'Com pontuação']], 'numeros', 'rotTel'),
+};
+function abrirAjustes() {
+  if (!ajustes) return;
+  const a = ajustes;
+  escolhido = {base_local: a.base_local, planilha_referencia: a.planilha_referencia};
+  $('grupoFonte').hidden = a.fonte_fixa;
+  const propria = !['api', 'base_local', 'planilha', 'nenhuma'].includes(a.fonte);
+  $('opcaoPropria').hidden = !propria;
+  if (propria) { $('fontePropria').value = a.fonte; $('opcaoPropria').querySelector('span').textContent = a.nome_fonte; }
+  form.elements.fonte.value = a.fonte;
+  form.elements.abreviar.value = a.abreviar ? 'sim' : 'nao';
+  form.elements.nome.value = a.atualizar_nome ? 'atualizar' : 'manter';
+  for (const c of ['cnpj', 'cep', 'telefone']) menus[c].valor = a.formatos[c];
+  form.elements.limiteBairro.value = a.limite?.bairro ?? '';
+  form.elements.limiteCidade.value = a.limite?.cidade ?? '';
+  $('erroAjustes').hidden = true;
+  atualizarLocal();
+  $('ajustes').showModal();
+  if (a.baixa && a.baixa.status === 'rodando') acompanharBaixa();
+}
+function atualizarLocal() {
+  const fonte = form.elements.fonte.value;
+  $('localBase').hidden = fonte !== 'base_local';
+  $('localPlanilha').hidden = fonte !== 'planilha';
+  $('grupoNome').hidden = fonte === 'nenhuma';
+  $('caminhoBase').textContent = escolhido.base_local || 'Nenhuma pasta';
+  $('caminhoBase').title = escolhido.base_local;
+  $('caminhoPlanilha').textContent = nomeArquivo(escolhido.planilha_referencia) || 'Nenhuma planilha';
+  $('caminhoPlanilha').title = escolhido.planilha_referencia;
+}
+form.addEventListener('change', atualizarLocal);
+for (const n of ['limiteBairro', 'limiteCidade']) form.elements[n].oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); };
+$('abrirAjustes').onclick = abrirAjustes;
+
+async function escolherCaminho(tipo, chave, botao) {
+  botao.disabled = true;
+  try {
+    const d = await pedir('/api/escolher', {method: 'POST', body: JSON.stringify({tipo})});
+    if (d.caminho) { escolhido[chave] = d.caminho; atualizarLocal(); }
+  } catch (e) { $('erroAjustes').textContent = e.message; $('erroAjustes').hidden = false; }
+  finally { botao.disabled = false; }
+}
+$('escolherPasta').onclick = e => escolherCaminho('pasta', 'base_local', e.target);
+$('escolherPlanilha').onclick = e => escolherCaminho('planilha', 'planilha_referencia', e.target);
+
+function tamanho(bytes) {
+  return bytes >= 1e9 ? `${(bytes / 1e9).toLocaleString('pt-BR', {maximumFractionDigits: 1})} GB`
+                      : `${numero(Math.round(bytes / 1e6))} MB`;
+}
+$('baixarBase').onclick = async () => {
+  $('erroAjustes').hidden = true;
+  try {
+    if (escolhido.base_local && escolhido.base_local !== ajustes.base_local)
+      ajustes = await pedir('/api/ajustes', {method: 'POST', body: JSON.stringify({base_local: escolhido.base_local})});
+    await pedir('/api/baixar-base', {method: 'POST'});
+    zerar('barraBase');
+    acompanharBaixa();
+  } catch (e) { $('erroAjustes').textContent = e.message; $('erroAjustes').hidden = false; }
+};
+async function acompanharBaixa() {
+  let a;
+  try { a = await pedir('/api/ajustes'); } catch { return; }
+  const b = a.baixa || {};
+  $('barraBase').hidden = $('andamentoBase').hidden = b.status === 'livre';
+  $('baixarBase').disabled = b.status === 'rodando';
+  if (b.status === 'rodando') {
+    if (b.total) {
+      const p = barra('barraBase', b.feitos / b.total);
+      $('andamentoBase').textContent = `Baixando ${b.mes}: ${tamanho(b.feitos)} de ${tamanho(b.total)} (${p}%)`;
+    } else { barra('barraBase', null); $('andamentoBase').textContent = 'Preparando o download'; }
+    return setTimeout(acompanharBaixa, 500);
+  }
+  if (b.status === 'pronto') { barra('barraBase', 1); $('andamentoBase').textContent = `Dados de ${b.mes} baixados.`; }
+  if (b.status === 'erro') { $('barraBase').hidden = true; $('andamentoBase').textContent = b.erro; }
+  ajustes = a;
+  descreverAjustes();
+}
+
+$('salvar').onclick = async e => {
+  e.preventDefault();
+  const f = form.elements;
+  const n = v => (v ? Number(v) : null);
+  const novo = {abreviar: f.abreviar.value === 'sim', atualizar_nome: f.nome.value === 'atualizar', limite: {bairro: n(f.limiteBairro.value), cidade: n(f.limiteCidade.value)},
+                formatos: {cnpj: menus.cnpj.valor, cep: menus.cep.valor, telefone: menus.telefone.valor}};
+  if (!ajustes.fonte_fixa) Object.assign(novo, {fonte: f.fonte.value, ...escolhido});
+  $('salvar').disabled = true;
+  $('salvar').textContent = 'Salvando…';
+  try {
+    ajustes = await pedir('/api/ajustes', {method: 'POST', body: JSON.stringify(novo)});
+    descreverAjustes();
+    $('ajustes').close();
+  } catch (err) {
+    $('erroAjustes').textContent = err.message;
+    $('erroAjustes').hidden = false;
+  } finally {
+    $('salvar').disabled = false;
+    $('salvar').textContent = 'Salvar';
+  }
+};
+
+descreverAjustes();
+if (!ajustes) pedir('/api/ajustes').then(a => { ajustes = a; descreverAjustes(); }).catch(e => erro(e.message));
+</script>
+</body>
+</html>

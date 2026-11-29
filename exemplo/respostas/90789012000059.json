@@ -1,0 +1,21 @@
+{
+ "http": 200,
+ "corpo": {
+  "cnpj": "90789012000059",
+  "razao_social": "LOJA ANTIGA LTDA",
+  "nome_fantasia": "",
+  "descricao_tipo_de_logradouro": "RUA",
+  "logradouro": "VELHA",
+  "numero": "1",
+  "complemento": "",
+  "bairro": "CENTRO",
+  "municipio": "RECIFE",
+  "cep": "50010000",
+  "uf": "PE",
+  "ddd_telefone_1": "",
+  "ddd_telefone_2": "",
+  "email": null,
+  "descricao_situacao_cadastral": "BAIXADA"
+ },
+ "data_consulta": "2026-10-20"
+}

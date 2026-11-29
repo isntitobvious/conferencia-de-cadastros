@@ -1,0 +1,12 @@
+*.xlsx
+*.xlsm
+*.csv
+!exemplo/planilha_exemplo.xlsx
+cache/
+saida/
+base_receita/
+*.parte
+__pycache__/
+.venv/
+historico/
+config.local.json

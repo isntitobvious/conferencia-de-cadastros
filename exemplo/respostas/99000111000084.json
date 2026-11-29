@@ -1,0 +1,21 @@
+{
+ "http": 200,
+ "corpo": {
+  "cnpj": "99000111000084",
+  "razao_social": "LIVRARIA ATLAS LTDA",
+  "nome_fantasia": "ATLAS",
+  "descricao_tipo_de_logradouro": "AVENIDA",
+  "logradouro": "PAULISTA",
+  "numero": "1000",
+  "complemento": "",
+  "bairro": "BELA VISTA",
+  "municipio": "SAO PAULO",
+  "cep": "01310100",
+  "uf": "SP",
+  "ddd_telefone_1": "1110000606",
+  "ddd_telefone_2": "",
+  "email": "vendas@livrariaatlas.example.com",
+  "descricao_situacao_cadastral": "ATIVA"
+ },
+ "data_consulta": "2026-10-20"
+}
