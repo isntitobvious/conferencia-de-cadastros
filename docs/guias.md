@@ -10,7 +10,7 @@ Minha Receita. As duas são gratuitas, não pedem cadastro nem chave, e repassam
 Federal. O único limite é de consultas por minuto, cerca de 0,4 segundo por CNPJ: 5.000 CNPJs levam perto de
 35 minutos na primeira vez. Cada resposta fica guardada no computador, então conferir de novo é rápido.
 
-**Arquivo ou banco de dados** usa a base completa da Receita guardada no próprio computador. Não tem limite
+**Arquivo ou banco** usa a base completa da Receita guardada no próprio computador. Não tem limite
 de consultas e não depende da API. Escolha essa opção e clique em **Baixar dados** para baixar o mês mais
 recente, ou em **Escolher pasta** se você já tem os arquivos em algum lugar. Veja o guia seguinte.
 
@@ -35,7 +35,7 @@ Há dois jeitos de baixar:
 
 - **Na instalação.** No fim, o instalar.bat pergunta se você quer baixar a base. Responda **s** para baixar o
   mês mais recente. Se responder não, nada muda: o programa usa a API.
-- **Pela tela, a qualquer momento.** Em **Ajustes** > **Arquivo ou banco de dados** > **Baixar dados**.
+- **Pela tela, a qualquer momento.** Em **Ajustes** > **Arquivo ou banco** > **Baixar dados**.
   A barra mostra quanto já foi baixado.
 
 O download tem cerca de 7 GB e é sempre o mesmo conjunto, de um mês só. São os 10 arquivos de

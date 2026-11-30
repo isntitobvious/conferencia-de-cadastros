@@ -122,7 +122,7 @@ def conferir(entrada, saida, colunas, fonte, aba=None, linha_cabecalho=1, primei
     aviso = ""
     if sem_rede and sem_rede == len(consultas):
         aviso = ("Sem acesso à API (internet desligada ou bloqueada pela rede da empresa): os dados não foram "
-                 "atualizados, só a escrita foi padronizada. Sem internet, use a origem Arquivo ou banco de dados "
+                 "atualizados, só a escrita foi padronizada. Sem internet, use a origem Arquivo ou banco "
                  "ou Planilha.")
     elif sem_rede:
         aviso = (f"{sem_rede} CNPJ{'s ficaram' if sem_rede > 1 else ' ficou'} sem consulta por falta de acesso à API: "

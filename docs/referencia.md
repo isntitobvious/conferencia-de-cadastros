@@ -99,7 +99,7 @@ Nas duas escritas:
 
 | Ajuste | Opções (a primeira é o padrão) | No config.local.json |
 |---|---|---|
-| Origem dos dados | API, Arquivo ou banco de dados, Planilha, Só padronizar | `"fonte": "api"`, `"base_local"`, `"planilha"` ou `"nenhuma"` |
+| Origem dos dados | API, Arquivo ou banco, Planilha, Só padronizar | `"fonte": "api"`, `"base_local"`, `"planilha"` ou `"nenhuma"` |
 | Pasta da base | `base_receita` | `"base_local": "caminho"` |
 | Planilha de referência | nenhuma | `"planilha_referencia": "caminho"` |
 | Endereço | por extenso, abreviado | `"abreviar": false` ou `true` |
@@ -155,7 +155,7 @@ sem nome oficial de cidade, sem aviso de acento. Os dados da fonte entram como v
 | A pasta não aceita gravação | O programa guarda o cache e o histórico na própria pasta. Mova a pasta para Documentos. |
 | Não deu para baixar o openpyxl | O proxy ou o firewall da empresa bloqueou o pypi.org. Peça para liberar pypi.org e files.pythonhosted.org, ou rode o instalador uma vez em outra rede. Depois disso não precisa mais. |
 | O Python 3.10 ou mais novo não foi encontrado | Responda `s` para o instalador baixar o Python só para o seu usuário (sem administrador), ou instale pelo site e marque "Add python.exe to PATH". |
-| Sem acesso à API | A internet caiu ou a rede da empresa bloqueia brasilapi.com.br e minhareceita.org. A escrita foi padronizada, mas os dados não foram atualizados. Sem acesso, use a origem **Arquivo ou banco de dados** (baixado em outra rede) ou **Planilha**. |
+| Sem acesso à API | A internet caiu ou a rede da empresa bloqueia brasilapi.com.br e minhareceita.org. A escrita foi padronizada, mas os dados não foram atualizados. Sem acesso, use a origem **Arquivo ou banco** (baixado em outra rede) ou **Planilha**. |
 | Ainda não há dados baixados | Em Ajustes, clique em **Baixar dados** ou em **Escolher pasta**. |
 | Sem conexão com o servidor da Receita | Confira a internet e baixe de novo: o download continua de onde parou. |
 | config.local.json tem um erro na linha... | Corrija o arquivo ou apague-o para voltar aos padrões. Mudanças feitas nele à mão valem a partir da próxima conferência, sem fechar a tela. |

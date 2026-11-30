@@ -105,7 +105,7 @@ códigos comuns de sistemas de gestão são reconhecidos automaticamente.
 inválido, empresa baixada, nome que não bate com o CNPJ, CEP de outra cidade. Cada aviso diz o que conferir; a
 [referência](docs/referencia.md#avisos-de-conferir-na-mão) explica todos.
 
-**Como atualizo a base da Receita?** Em **Ajustes** > **Arquivo ou banco de dados** > **Baixar dados**, uma
+**Como atualizo a base da Receita?** Em **Ajustes** > **Arquivo ou banco** > **Baixar dados**, uma
 vez por mês. O programa passa a usar o mês novo automaticamente.
 
 **Uma conferência ficou para trás?** Em **Histórico** ficam as 30 últimas, com a planilha corrigida.

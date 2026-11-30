@@ -146,7 +146,7 @@ legend{font-weight:600;font-size:13px;color:var(--texto2);padding:0;margin-botto
 .grade>div{display:grid;gap:4px;font-size:13px;color:var(--texto2);min-width:0}
 .grade .menu{display:block;color:var(--texto);font-size:14px}
 .limites{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
-.limites label{display:flex;align-items:center;gap:8px}
+.limites div{display:flex;align-items:center;gap:8px}
 .limites input{width:56px;text-align:center}
 .rodape{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:12px 18px 16px}
 .rodape .erro{margin:0 auto 0 0;padding:6px 10px;font-size:13px;background:var(--suave)}
@@ -259,7 +259,7 @@ legend{font-weight:600;font-size:13px;color:var(--texto2);padding:0;margin-botto
     <legend>Origem dos dados</legend>
     <div class="opcoes">
      <label class="opcao"><input type="radio" name="fonte" value="api">API</label>
-     <label class="opcao"><input type="radio" name="fonte" value="base_local">Arquivo ou banco de dados</label>
+     <label class="opcao"><input type="radio" name="fonte" value="base_local">Arquivo ou banco</label>
      <label class="opcao"><input type="radio" name="fonte" value="planilha">Planilha</label>
      <label class="opcao"><input type="radio" name="fonte" value="nenhuma">Só padronizar</label>
      <label class="opcao" id="opcaoPropria" hidden><input type="radio" name="fonte" id="fontePropria"><span></span></label>
@@ -302,8 +302,8 @@ legend{font-weight:600;font-size:13px;color:var(--texto2);padding:0;margin-botto
    <fieldset>
     <legend>Avisar quando passar de</legend>
     <div class="limites">
-     <label>Bairro <input type="text" inputmode="numeric" maxlength="3" name="limiteBairro" placeholder="—"> caracteres</label>
-     <label>Cidade <input type="text" inputmode="numeric" maxlength="3" name="limiteCidade" placeholder="—"> caracteres</label>
+     <div>Bairro <input type="text" inputmode="numeric" maxlength="3" name="limiteBairro" placeholder="—" aria-label="Bairro, limite de caracteres"> caracteres</div>
+     <div>Cidade <input type="text" inputmode="numeric" maxlength="3" name="limiteCidade" placeholder="—" aria-label="Cidade, limite de caracteres"> caracteres</div>
     </div>
    </fieldset>
   </div>
