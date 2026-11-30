@@ -2,6 +2,8 @@
 
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-informational) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-informational)
 
+**Quer testar sem instalar?** Tem uma versão online no meu portfólio: [abrir](https://bymatheuslima.com/).
+
 Confere planilhas de clientes e fornecedores pelo CNPJ. Atualiza endereço, telefone e e-mail com os dados
 públicos da empresa, padroniza a escrita e separa o que precisa de conferência humana.
 
