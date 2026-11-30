@@ -146,6 +146,7 @@ sem nome oficial de cidade, sem aviso de acento. Os dados da fonte entram como v
 | Mensagem | O que fazer |
 |---|---|
 | O arquivo está vazio | Abra no Excel, confira se tem dados e salve de novo. |
+| A planilha não tem linhas para conferir | O arquivo só tem o cabeçalho, ou não tem nada escrito. Confira se é a aba certa e se os dados estão nela. |
 | Formato .txt não é aceito / PDF não é planilha | Exporte do seu sistema como .xlsx ou .csv, ou copie a tabela para o Excel e salve como .xlsx. |
 | Arquivo .xls antigo | Abra no Excel e salve como .xlsx. |
 | Não consegui abrir o arquivo | O arquivo está corrompido ou protegido por senha. Tire a senha no Excel e salve uma cópia como .xlsx; se não abre nem no Excel, peça o arquivo de novo. |

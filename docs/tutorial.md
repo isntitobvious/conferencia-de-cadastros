@@ -40,6 +40,7 @@ Clique em **Conferir e corrigir**. Uma barra mostra o andamento e quanto falta. 
 termina em um instante. Com uma planilha real, a primeira conferência pela API leva cerca de 0,4 segundo por
 CNPJ, porque as consultas têm limite por minuto: 1.000 CNPJs levam uns 7 minutos e 5.000, perto de 35.
 Conferir de novo é quase instantâneo, porque cada resposta fica guardada por 30 dias.
+Para parar no meio, clique em **Cancelar**: nada é gravado e a tela volta ao início, sem a planilha.
 
 ## 4. Veja o que mudou
 
