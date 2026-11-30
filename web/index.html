@@ -41,6 +41,7 @@ header h1{font-size:17px;margin:0;font-weight:650;flex:1}
 .botao.leve:hover{background:var(--suave);color:var(--texto)}
 .botao.leve[aria-current=page]{color:var(--texto);font-weight:600}
 .botao:disabled{opacity:.5;cursor:default}
+.opcao:has(input:disabled){opacity:.5;cursor:default;background:none;color:var(--texto2)}
 .cartao{background:var(--painel);border-radius:var(--raio);padding:14px 16px}
 .soltar{display:block;text-align:center;cursor:pointer;padding:30px 20px;border-radius:var(--raio);background:var(--painel);transition:background .2s}
 .soltar:hover,.soltar.sobre{background:var(--painel2)}
@@ -272,6 +273,7 @@ legend{font-weight:600;font-size:13px;color:var(--texto2);padding:0;margin-botto
      <p class="andamento" id="andamentoBase" role="status" hidden></p>
      <p class="credito">Dados abertos da Receita Federal</p>
     </div>
+    <p class="andamento" id="notaDemo" hidden>Esta é uma demonstração. A troca da origem funciona no app instalado.</p>
     <div class="local" id="localPlanilha" hidden>
      <span class="caminho" id="caminhoPlanilha"></span>
      <button type="button" class="botao" id="escolherPlanilha">Escolher planilha</button>
@@ -762,11 +764,15 @@ function abrirAjustes() {
   if (!ajustes) return;
   const a = ajustes;
   escolhido = {base_local: a.base_local, planilha_referencia: a.planilha_referencia};
-  $('grupoFonte').hidden = a.fonte_fixa;
+  const demo = window.CONFERIDOR_DEMO === true;  // ligado só pela versão no navegador
+  $('grupoFonte').hidden = a.fonte_fixa && !demo;
+  for (const r of form.elements.fonte) r.disabled = demo && r.value !== 'api';
+  $('notaDemo').hidden = !demo;
+  demo ? $('grupoFonte').setAttribute('aria-describedby', 'notaDemo') : $('grupoFonte').removeAttribute('aria-describedby');
   const propria = !['api', 'base_local', 'planilha', 'nenhuma'].includes(a.fonte);
   $('opcaoPropria').hidden = !propria;
   if (propria) { $('fontePropria').value = a.fonte; $('opcaoPropria').querySelector('span').textContent = a.nome_fonte; }
-  form.elements.fonte.value = a.fonte;
+  form.elements.fonte.value = demo ? 'api' : a.fonte;
   form.elements.abreviar.value = a.abreviar ? 'sim' : 'nao';
   form.elements.nome.value = a.atualizar_nome ? 'atualizar' : 'manter';
   for (const c of ['cnpj', 'cep', 'telefone']) menus[c].valor = a.formatos[c];
