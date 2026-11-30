@@ -2,7 +2,7 @@
 import re
 from datetime import date
 from functools import partial
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import replace
 from pathlib import Path
 
@@ -26,10 +26,26 @@ FORMATOS = {"cnpj": "numeros", "cep": "hifen", "telefone": "numeros"}
 SITUACAO_NO_AVISO = {"BAIXADA": "baixado", "INAPTA": "inapto", "SUSPENSA": "suspenso", "NULA": "nulo"}
 
 
+class Cancelado(Exception):
+    """A pessoa cancelou a conferência; nada é gravado."""
+
+
 def conferir(entrada, saida, colunas, fonte, aba=None, linha_cabecalho=1, primeira_linha=None,
              fonte_cep=None, fonte_municipios=None, progresso=None, abreviar=False, limite=None,
-             formatos=None, atualizar_nome=False):
-    """Confere `entrada` com a `fonte` e grava a planilha corrigida em `saida` (nunca a mesma)."""
+             formatos=None, atualizar_nome=False, cancelar=None):
+    """Confere `entrada` com a `fonte` e grava a planilha corrigida em `saida` (nunca a mesma).
+    `cancelar` (threading.Event): ao ser acionado, para logo e levanta Cancelado sem gravar nada."""
+    def parou():
+        if cancelar is not None and cancelar.is_set():
+            raise Cancelado()
+
+    if cancelar is not None:
+        avisar = progresso
+
+        def progresso(feitos, total, etapa):
+            parou()
+            if avisar:
+                avisar(feitos, total, etapa)
     entrada, saida = Path(entrada), Path(saida)
     formatos = {**FORMATOS, **(formatos or {})}
     if entrada.resolve() == saida.resolve():
@@ -48,13 +64,13 @@ def conferir(entrada, saida, colunas, fonte, aba=None, linha_cabecalho=1, primei
     validos = sorted({c for c in cnpjs.values() if cnpj_valido(c)})
     if hasattr(fonte, "preparar"):
         fonte.preparar(validos, progresso)
-    consultas = _buscar_todos(fonte.buscar, validos, progresso, "CNPJs") if fonte else {}
+    consultas = _buscar_todos(fonte.buscar, validos, progresso, "CNPJs", cancelar) if fonte else {}
     sem_rede = sum(q.status == "erro" and SEM_CONEXAO in (q.erro or "") for q in consultas.values())
     if fonte_cep and "cep" in col:
         ativas = [(r, c) for r, c in cnpjs.items() if c in consultas and _ativa(consultas[c])]
         ceps = {normalizar(consultas[c].dados.get("cep"), "cep") for _, c in ativas} \
             | {normalizar(_lido(ws, r, col["cep"]), "cep") for r, _ in ativas}
-        _buscar_todos(fonte_cep.buscar, sorted(c for c in ceps if len(c) == 8), progresso, "CEPs")
+        _buscar_todos(fonte_cep.buscar, sorted(c for c in ceps if len(c) == 8), progresso, "CEPs", cancelar)
     avisos_ie = _avisos_ie(ws, linhas, col, cnpjs, consultas) if "ie" in col else {}
 
     cabecalhos = {normalizar(ws.cell(linha_cabecalho, c).value) for c in _colunas_de_dados(col)} - {""}
@@ -64,6 +80,7 @@ def conferir(entrada, saida, colunas, fonte, aba=None, linha_cabecalho=1, primei
 
     ignoradas = sem_consulta = 0
     for r in linhas:
+        parou()
         cnpj = cnpjs[r]
         repetidas = linhas_do_cnpj[cnpj]
         if cnpj and len(repetidas) > 1 and r == repetidas[0]:
@@ -698,11 +715,31 @@ def _avisos_ie(ws, linhas, col, cnpjs, cache):
     return avisos
 
 
-def _buscar_todos(buscar, chaves, progresso, etapa, threads=4):
-    """{chave: buscar(chave)}, em paralelo."""
+def _buscar_todos(buscar, chaves, progresso, etapa, cancelar=None, threads=4):
+    """{chave: buscar(chave)}, em paralelo. Cancelado: larga o que falta e levanta Cancelado sem esperar as consultas em curso."""
     resultados = {}
     if not chaves:
         return resultados
+    pool = ThreadPoolExecutor(max_workers=threads)
+    try:
+        futuros = {pool.submit(buscar, c): c for c in chaves}
+        pendentes, feitos = set(futuros), 0
+        while pendentes:
+            prontos, pendentes = wait(pendentes, timeout=0.2, return_when=FIRST_COMPLETED)
+            if cancelar is not None and cancelar.is_set():
+                raise Cancelado()
+            for fut in prontos:
+                c = futuros[fut]
+                try:
+                    resultados[c] = fut.result()
+                except Exception as e:
+                    resultados[c] = Consulta(c, "erro", erro=str(e)) if etapa == "CNPJs" else None
+                feitos += 1
+                if progresso:
+                    progresso(feitos, len(chaves), etapa)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+    return resultados
     with ThreadPoolExecutor(max_workers=threads) as pool:
         futuros = {pool.submit(buscar, c): c for c in chaves}
         for i, fut in enumerate(as_completed(futuros), 1):

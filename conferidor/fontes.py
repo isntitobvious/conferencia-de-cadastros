@@ -76,6 +76,8 @@ class FonteBrasilAPI:
     urls = [("BrasilAPI", "https://brasilapi.com.br/api/cnpj/v1/{chave}"),
             ("Minha Receita", "https://minhareceita.org/{chave}")]
 
+    parar = None  # threading.Event: acionado, as consultas desistem em vez de tentar de novo
+
     def __init__(self, pasta_cache="cache", intervalo=0.4, tentativas=4, timeout=20):
         self.cache = Path(pasta_cache)
         self.cache.mkdir(parents=True, exist_ok=True)
@@ -105,6 +107,8 @@ class FonteBrasilAPI:
         tentativas = 1 if self._falhas_de_rede >= SEM_REDE else self.tentativas
         for rodada in range(tentativas):
             for nome, url in self._ordem():
+                if self.parar is not None and self.parar.is_set():
+                    return None, "cancelado", None, None
                 with self._trava:
                     pausa = self.intervalo - (time.monotonic() - self._ultima)
                     if pausa > 0:
@@ -142,7 +146,10 @@ class FonteBrasilAPI:
             if self._falhas_de_rede >= SEM_REDE:
                 break
             if rodada < tentativas - 1:
-                time.sleep(espera)
+                if self.parar is not None:
+                    self.parar.wait(espera)
+                else:
+                    time.sleep(espera)
                 espera *= 2
         return None, ultimo_erro, None, None
 

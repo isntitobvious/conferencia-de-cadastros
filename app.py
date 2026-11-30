@@ -51,7 +51,7 @@ from openpyxl.utils import get_column_letter  # noqa: E402
 import baixar_base  # noqa: E402
 from conferidor import config  # noqa: E402
 from conferidor.colunas import descrever_colunas, detectar  # noqa: E402
-from conferidor.conferencia import CAMPOS, conferir, contar_linhas  # noqa: E402
+from conferidor.conferencia import CAMPOS, Cancelado, conferir, contar_linhas  # noqa: E402
 from conferidor.fontes import CEPArquivo, FonteArquivo, MunicipiosIBGE, base_incompleta  # noqa: E402
 from conferidor.planilha import FORMATOS, abrir_planilha, formato_nao_aceito, gravar_relatorio  # noqa: E402
 
@@ -116,6 +116,7 @@ class Sessao:
         self.max_coluna = 0
         self.job = {"status": "livre"}
         self._trava = threading.Lock()
+        self._cancelar = self._thread = None
 
     @property
     def exemplo(self):
@@ -152,6 +153,9 @@ class Sessao:
                             " Se ele tem senha, tire a senha no Excel; se não abre nem no Excel, peça o arquivo de novo.") from None
         if aba is not None and aba not in wb.sheetnames:
             raise ErroDeUso(f"A planilha não tem a aba '{aba}'.")
+        folha = wb[aba] if aba is not None else wb.worksheets[0]
+        if not any(v not in (None, "") for linha in folha.iter_rows(values_only=True) for v in linha):
+            raise ErroDeUso("A planilha não tem linhas para conferir.")
         detectado = detectar(wb, aba)
         entrada = self.pasta / nome
         shutil.move(candidato, entrada)
@@ -216,6 +220,8 @@ class Sessao:
                 raise ErroDeUso("Escolha a coluna do CNPJ.")
             if self.job["status"] == "rodando":
                 return
+            if not contar_linhas(abrir_planilha(self.entrada)[self.aba], self.colunas, self.linha_cab, self.primeira)[0]:
+                raise ErroDeUso("A planilha não tem linhas para conferir.")
             if self.caminho_config and not self.exemplo:
                 try:
                     self.cfg = config.carregar(self.caminho_config)
@@ -227,30 +233,52 @@ class Sessao:
                 + (["CEPs"] if self.fontes.cep and "cep" in self.colunas else [])
             self.job = {"status": "rodando", "feitos": 0, "total": 0, "etapa": "Lendo a planilha", "fracao": 0,
                         "etapas": etapas}
-        threading.Thread(target=self._rodar, daemon=True).start()
+            self._cancelar = threading.Event()
+            for f in (self.fontes.cnpj, self.fontes.cep):
+                if hasattr(f, "parar"):
+                    f.parar = self._cancelar
+            self._thread = threading.Thread(target=self._rodar, args=(self.job, self._cancelar), daemon=True)
+        self._thread.start()
 
-    def _rodar(self):
+    def cancelar(self):
+        """Para a conferência, joga fora o que ela tinha feito e solta a planilha."""
+        with self._trava:
+            if self.job["status"] != "rodando":
+                return
+            self._cancelar.set()
+            self.job = {"status": "livre"}
+        self._thread.join(5)
+        for arquivo in (self.saida, self.saida.with_name(f"{self.entrada.stem}_relatorio.xlsx"), self.entrada):
+            arquivo.unlink(missing_ok=True)
+        self.entrada = self.saida = None
+        self.sair_do_exemplo()
+
+    def _rodar(self, job, cancelar):
         def progresso(feitos, total, etapa):
-            etapas = self.job["etapas"]
+            etapas = job["etapas"]
             fracao = (etapas.index(etapa) + feitos / max(total, 1)) / len(etapas) if etapa in etapas else 0
-            self.job.update(feitos=feitos, total=total, etapa=etapa, fracao=max(fracao, self.job["fracao"]))
+            job.update(feitos=feitos, total=total, etapa=etapa, fracao=max(fracao, job["fracao"]))
 
         try:
             r = conferir(self.entrada, self.saida, self.colunas, self.fontes.cnpj, aba=self.aba,
                          linha_cabecalho=self.linha_cab, primeira_linha=self.primeira, fonte_cep=self.fontes.cep,
-                         fonte_municipios=self.fontes.municipios, progresso=progresso,
+                         fonte_municipios=self.fontes.municipios, progresso=progresso, cancelar=cancelar,
                          **config.estilo(self.cfg))
+            if cancelar.is_set():
+                return
             gravar_relatorio(self.saida.with_name(f"{self.entrada.stem}_relatorio.xlsx"), r["mudou"], r["manual"])
             try:
                 if not self.exemplo:
                     self.guardar_no_historico(r)
             except OSError:
                 pass
-            self.job = {"status": "pronto", "resumo": r}
-        except FileNotFoundError as e:
-            self.job = {"status": "erro", "erro": str(e)}
+            if not cancelar.is_set():
+                self.job = {"status": "pronto", "resumo": r}
+        except Cancelado:
+            pass
         except Exception as e:
-            self.job = {"status": "erro", "erro": f"A conferência parou: {e}"}
+            if not cancelar.is_set():
+                self.job = {"status": "erro", "erro": str(e) if isinstance(e, FileNotFoundError) else f"A conferência parou: {e}"}
 
     def regras(self):
         """Texto curto das regras em uso, para a tela e o histórico."""
@@ -628,6 +656,9 @@ def criar_servidor(fontes, porta=PORTA, cfg=None, caminho_config=None, historico
                     self._json({"ok": True})
                 elif url.path == "/api/conferir":
                     sessao.iniciar()
+                    self._json({"ok": True})
+                elif url.path == "/api/cancelar":
+                    sessao.cancelar()
                     self._json({"ok": True})
                 else:
                     self._json({"erro": DESATUALIZADA}, 404)

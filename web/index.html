@@ -61,6 +61,7 @@ header h1{font-size:17px;margin:0;font-weight:650;flex:1}
 .invisivel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .arquivo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .nome{font-weight:600;overflow-wrap:anywhere}
+.arquivo #cancelar{margin-left:auto}
 .arquivo .info{color:var(--texto2);flex:1;min-width:160px;font-size:14px}
 .campo{display:flex;align-items:center;gap:6px;font-size:14px}
 input[type=text]{min-height:34px;padding:5px 10px;border:0;border-radius:8px;background:var(--painel2);max-width:100%}
@@ -208,7 +209,10 @@ legend{font-weight:600;font-size:13px;color:var(--texto2);padding:0;margin-botto
 
   <section id="conferindo" hidden>
    <div class="cartao">
-    <span class="nome" id="nomeConferindo"></span>
+    <div class="arquivo">
+     <span class="nome" id="nomeConferindo"></span>
+     <button type="button" class="botao" id="cancelar">Cancelar</button>
+    </div>
     <div class="barra" id="barra" role="progressbar" aria-label="Andamento da conferência" aria-valuemin="0" aria-valuemax="100"><i></i></div>
     <p class="andamento"><span role="status" id="etapa">Começando</span><span><span id="restante"></span> <b id="porcento"></b></span></p>
    </div>
@@ -323,7 +327,7 @@ const $ = id => document.getElementById(id);
 const numero = n => Number(n).toLocaleString('pt-BR');
 const plural = (n, um, varios) => `${numero(n)} ${n === 1 ? um : varios}`;
 const TITULO = 'Conferência de cadastros';
-let arquivo = null, resultado = null, abaAtual = 0, filtro = null, marcas = [], ajustes = INICIAL, voltarPara = 'vazio';
+let iniciando, arquivo = null, resultado = null, abaAtual = 0, filtro = null, marcas = [], ajustes = INICIAL, voltarPara = 'vazio';
 let escolhido = {base_local: '', planilha_referencia: ''};
 
 function el(tag, classe, texto) {
@@ -617,10 +621,17 @@ $('conferir').onclick = async () => {
   $('porcento').textContent = '';
   $('nomeConferindo').textContent = arquivo ? arquivo.name : '';
   mostrar('conferindo', 'Conferindo');
+  $('cancelar').focus();
+  iniciando = pedir('/api/conferir', {method: 'POST'});
   try {
-    await pedir('/api/conferir', {method: 'POST'});
+    await iniciando;
     acompanhar();
   } catch (e) { mostrar('carregado'); erro(e.message); }
+};
+$('cancelar').onclick = async () => {
+  await iniciando.catch(() => {});  // cancelar antes de o programa ter começado: espera começar para poder parar
+  try { await pedir('/api/cancelar', {method: 'POST'}); } catch (e) { erro(e.message); }
+  $('nova').onclick();
 };
 
 function tempoRestante(segundos) {
@@ -644,6 +655,7 @@ async function acompanhar() {
     } else $('restante').textContent = '';
     return setTimeout(acompanhar, 250);
   }
+  if (j.status === 'livre') return;  // cancelado
   if (j.status === 'erro') { mostrar('carregado'); return erro(j.erro); }
   $('porcento').textContent = `${barra('barra', 1)}%`;
   $('restante').textContent = '';
